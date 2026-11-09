@@ -114,6 +114,8 @@ export default function SpotlightGrid({
       {!isMobile && (
         <div
           ref={spotRef}
+          data-spot
+          aria-hidden="true"
           className="pointer-events-none fixed z-0 rounded-full opacity-0"
           style={{
             width: radius * 2,

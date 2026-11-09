@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import HeroCard from "@/components/HeroCard";
 import AboutCard from "@/components/AboutCard";
 import SocialCard from "@/components/SocialCard";
@@ -10,6 +10,8 @@ import StatsBar from "@/components/StatsBar";
 import ProjectModal from "@/components/ProjectModal";
 import GitHubContributionCard from "@/components/GitHubContributionCard";
 import SpotlightGrid from "@/components/SpotlightGrid";
+import MarqueeBand from "@/components/fx/MarqueeBand";
+import { useIntroTimeline } from "@/components/fx/hooks";
 
 const skills = [
   "C/C++",
@@ -32,7 +34,7 @@ const skills = [
 const workHistory = [
   {
     title: "Google Developers Groups Ludhiana - NITH Chapter",
-    role: "Community Member",
+    role: "Web Development Lead",
     duration: "2024 - PRESENT",
     icon: "code",
   },
@@ -45,18 +47,6 @@ const workHistory = [
 ];
 
 const projects = [
-  {
-    title: "GoSearch",
-    shortDescription: "A high-performance search engine built in Go with concurrent indexing and BM25 ranking.",
-    description: `Problem:
-    Building a search engine that can quickly index and search web pages requires solving complex challenges in information retrieval, such as handling large-scale concurrent indexing, ranking documents accurately, and optimizing query performance.
-
-    Solution:
-    GoSearch is a high-performance search engine built from scratch in Go. It features concurrent indexing, an inverted index, BM25 ranking, Boolean search, snippet generation, binary-compressed postings, and a REST API, demonstrating core information retrieval concepts.`,
-    github: "https://github.com/saurabh-1785/go-search.git",
-    demo: "",
-    status: "Completed" as const,
-  },
   {
     title: "APE AI",
     shortDescription: "AI-powered platform that helps users generate, refine and optimize content using advanced language models.",
@@ -71,14 +61,26 @@ const projects = [
     status: "Completed" as const,
   },
   {
-    title: "GoLink",
-    shortDescription: "A highly-scalable distributed URL shortener designed to redirect traffic with microsecond latency.",
+    title: "GoSearch",
+    shortDescription: "A high-performance search engine built in Go with concurrent indexing and BM25 ranking.",
     description: `Problem:
-    Scaling a URL shortener to handle millions of redirects per second requires low-latency resolution, high availability, and efficient storage. Traditional relational database lookups become bottlenecks under heavy load.
+    Building a search engine that can quickly index and search web pages requires solving complex challenges in information retrieval, such as handling large-scale concurrent indexing, ranking documents accurately, and optimizing query performance.
 
     Solution:
-    A highly scalable, distributed URL shortener built to handle massive traffic. Features a globally distributed database layer, high-performance in-memory caching, unique ID generation using a custom epoch-based generator, and robust redirection logic with integrated analytics.`,
-    github: "https://github.com/Saurabh-1785/golink.git",
+    GoSearch is a high-performance search engine built from scratch in Go. It features concurrent indexing, an inverted index, BM25 ranking, Boolean search, snippet generation, binary-compressed postings, and a REST API, demonstrating core information retrieval concepts.`,
+    github: "https://github.com/saurabh-1785/go-search.git",
+    demo: "",
+    status: "Completed" as const,
+  },
+  {
+    title: "GoCrawl",
+    shortDescription: "A high-performance concurrent web crawler in Go using goroutines and channels.",
+    description: `Problem:
+Crawling the web at high throughput can be slow and inefficient when implemented sequentially, leading to long runtimes, missed links, and duplicate visits.
+
+Solution:
+GoCrawl is a high-performance, concurrent web crawler written in Go that uses Goroutines and Channels for parallel fetching, efficient URL deduplication, and configurable traversal limits to maximize throughput while avoiding duplicates.`,
+    github: "https://github.com/Saurabh-1785/gocrawl.git",
     demo: "",
     status: "Completed" as const,
   },
@@ -86,10 +88,41 @@ const projects = [
 
 export default function HomePage() {
   const [infoOpen, setInfoOpen] = useState<string | null>(null);
+  const bentoRef = useRef<HTMLDivElement>(null);
+
+  // Bento entrance: cards rise out of a blur in sequence, then the details.
+  useIntroTimeline(bentoRef, (tl, el) => {
+    const grid = el.querySelector(".grid");
+    const cards = grid
+      ? Array.from(grid.children).filter((c) => !(c as HTMLElement).hasAttribute("data-spot"))
+      : [];
+    tl.from(cards, {
+      opacity: 0,
+      y: 70,
+      scale: 0.97,
+      filter: "blur(12px)",
+      duration: 1.3,
+      stagger: 0.09,
+      clearProps: "transform,filter,opacity",
+    }, 0)
+      .from(".hero-chip", { opacity: 0, x: -16, duration: 0.9 }, 0.55)
+      .from(".hero-badge", { scale: 0, rotate: -140, duration: 1.3, ease: "back.out(1.5)" }, 0.6)
+      .from(".about-copy .split-w", {
+        opacity: 0.06,
+        y: 8,
+        filter: "blur(4px)",
+        duration: 0.9,
+        stagger: 0.01,
+        clearProps: "filter",
+      }, 0.35)
+      .from(".about-cta", { opacity: 0, y: 16, duration: 0.9 }, 0.9)
+      .from(".social-icon", { opacity: 0, y: 18, duration: 0.8, stagger: 0.07 }, 0.55)
+      .from(".mini-project", { opacity: 0, y: 36, duration: 1, stagger: 0.1 }, 0.75);
+  });
 
   return (
     <>
-      <div className="w-screen relative left-1/2 -translate-x-1/2 -mt-8 md:-mt-20">
+      <div ref={bentoRef} className="w-screen relative left-1/2 -translate-x-1/2 -mt-8 md:-mt-20">
         <SpotlightGrid className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-0 overflow-hidden shadow-2xl">
           <HeroCard />
           <AboutCard />
@@ -103,6 +136,8 @@ export default function HomePage() {
           </div>
         </SpotlightGrid>
       </div>
+
+      <MarqueeBand />
 
       <ProjectModal
         projects={projects}

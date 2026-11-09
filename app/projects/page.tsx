@@ -1,41 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import PageHeader from "@/components/fx/PageHeader";
+import { useRef, useState } from "react";
+import { TiltCard } from "@/components/fx/primitives";
+import { useScrollReveal } from "@/components/fx/hooks";
 
 const projects = [
   {
-    title: "GoSearch - High-Performance Search Engine",
-    imageUrl: "/proj/gosearch.svg",
-    date: "June 2026",
-    pinned: true,
-    description: `GoSearch is a high-performance search engine built from scratch in Go, featuring concurrent indexing, an inverted index, BM25 ranking, Boolean search, snippet generation, binary-compressed postings, and a REST API. It integrates with GoCrawl to index web content and demonstrates core information retrieval concepts such as tokenization, stemming, caching, and query optimization.`,
-    tech: ["GO", "BM25", "CONCURRENCY", "REST API"],
-    status: "Completed" as const,
-    links: [
-      { label: "Live Demo", href: "" },
-      { label: "View Code", href: "https://github.com/saurabh-1785/go-search.git" },
-    ],
-  },
-  {
-    title: "GoLink- Distributed URL Shortener",
-    imageUrl: "/proj/url.webp",
-    date: "May 2026",
-    pinned: true,
-    description: `Problem:
-Scaling a URL shortener to handle millions of redirects per second requires low-latency resolution, high availability, and efficient storage. Traditional relational database lookups become bottlenecks under heavy load.
-
-Solution:
-A highly scalable, distributed URL shortener built to handle massive traffic. Features a globally distributed database layer, high-performance in-memory caching, unique ID generation using a custom epoch-based generator, and robust redirection logic with integrated analytics.`,
-    tech: ["GO", "REDIS", "POSTGRESQL", "DOCKER"],
-    status: "Completed" as const,
-    links: [
-      { label: "Live Demo", href: "" },
-      { label: "View Code", href: "https://github.com/Saurabh-1785/golink.git" },
-    ],
-  },
-  {
     title: "APE AI - Feedback-to-PRD Generator",
-    imageUrl: "/proj/ape.webp",
     date: "May 2026",
     pinned: true,
     description: `Problem: 
@@ -51,8 +23,50 @@ Automatically transforms raw customer feedback into structured product requireme
     ],
   },
   {
+    title: "GoSearch - High-Performance Search Engine",
+    date: "June 2026",
+    pinned: true,
+    description: `GoSearch is a high-performance search engine built from scratch in Go, featuring concurrent indexing, an inverted index, BM25 ranking, Boolean search, snippet generation, binary-compressed postings, and a REST API. It integrates with GoCrawl to index web content and demonstrates core information retrieval concepts such as tokenization, stemming, caching, and query optimization.`,
+    tech: ["GO", "BM25", "CONCURRENCY", "REST API"],
+    status: "Completed" as const,
+    links: [
+      { label: "Live Demo", href: "" },
+      { label: "View Code", href: "https://github.com/saurabh-1785/go-search.git" },
+    ],
+  },
+  {
+    title: "GoCrawl - High-Performance Web Crawler",
+    date: "June 2026",
+    pinned: true,
+    description: `Problem:
+Crawling the web at high throughput can be slow and inefficient when implemented sequentially, leading to long runtimes, missed links, and duplicate visits.
+
+Solution:
+GoCrawl is a high-performance, concurrent web crawler written in Go that uses Goroutines and Channels for parallel fetching, efficient URL deduplication, and configurable traversal limits to maximize throughput while avoiding duplicates.`,
+    tech: ["GO", "GOROUTINES", "CHANNELS"],
+    status: "Completed" as const,
+    links: [
+      { label: "Live Demo", href: "" },
+      { label: "View Code", href: "https://github.com/Saurabh-1785/gocrawl.git" },
+    ],
+  },
+  {
+    title: "GoLink- Distributed URL Shortener",
+    date: "May 2026",
+    description: `Problem:
+Scaling a URL shortener to handle millions of redirects per second requires low-latency resolution, high availability, and efficient storage. Traditional relational database lookups become bottlenecks under heavy load.
+
+Solution:
+A highly scalable, distributed URL shortener built to handle massive traffic. Features a globally distributed database layer, high-performance in-memory caching, unique ID generation using a custom epoch-based generator, and robust redirection logic with integrated analytics.`,
+    tech: ["GO", "REDIS", "POSTGRESQL", "DOCKER"],
+    status: "Completed" as const,
+    links: [
+      { label: "Live Demo", href: "" },
+      { label: "View Code", href: "https://github.com/Saurabh-1785/golink.git" },
+    ],
+  },
+  {
     title: "TEDxNIT Hamirpur Website",
-    imageUrl: "/proj/tedx.webp",
     date: "Dec 2025",
     description: `The official TEDx NIT Hamirpur 2026 website, designed and developed to represent the organization’s digital presence. Built with a modern, responsive interface, it delivers a seamless user experience across devices while showcasing events, speakers, and initiatives.`,
     tech: ["NEXT.JS", "TAILWIND", "ANIMATIONS"],
@@ -64,7 +78,6 @@ Automatically transforms raw customer feedback into structured product requireme
   },
   {
     title: "PathBound - Blockchain Path Payments",
-    imageUrl: "/proj/pathbound.webp",
     date: "Dec 2025",
     description: `Problem:
 Traditional currency exchange and remittance systems expose users to unpredictable exchange rates and hidden fees. 
@@ -80,7 +93,6 @@ PathBound addresses this by enabling rate-protected exchange intents using block
   },
   {
     title: "ResumeFlow - AI Resume Generator",
-    imageUrl: "/proj/resumeflow.webp",
     date: "Sept 2025",
     description: `An AI-powered CV generator that converts user input into a polished, ATS-optimized resume with professional formatting. It leverages real-time LaTeX compilation to provide instant preview and high-quality PDF output.`,
     tech: ["REACT", "NODE.JS", "LATEX", "GOOGLE GEMINI API"],
@@ -92,7 +104,6 @@ PathBound addresses this by enabling rate-protected exchange intents using block
   },
   {
     title: "CodeSync - Real-Time Collaborative Editor",
-    imageUrl: "/proj/codesync.webp",
     date: "Jan 2026",
     description: `Problem:
 Traditional code collaboration relies on version control systems that are not truly real-time.
@@ -108,7 +119,6 @@ CodeSync provides a real-time collaborative coding environment where multiple de
   },
   {
     title: "VeriJS - Static Analysis Tool",
-    imageUrl: "/proj/verijs.webp",
     date: "Jan 2026",
     description: `Problem:
 Identifying bugs and code issues in JavaScript often relies on executing the code or manual reviews.
@@ -124,7 +134,6 @@ VeriJS provides a lightweight static analysis tool that detects issues without r
   },
   {
     title: "Zenith - Automated Task Allocator",
-    imageUrl: "/proj/zenith.webp",
     date: "March 2026",
     description: `Problem:
 Manually assigning tasks to engineers is time-consuming and often inefficient.
@@ -139,7 +148,6 @@ Zenith automates task allocation by intelligently matching tasks with the most s
   },
   {
     title: "GeoFinder - WebGIS Spatial Query Platform",
-    imageUrl: "/proj/geofinder.webp",
     date: "Feb 2026",
     description: `Problem:
 Finding nearby resources like hospitals or restaurants in real-time can be inefficient.
@@ -155,7 +163,6 @@ GeoFinder addresses this by offering a WebGIS-based platform that integrates geo
   },
   {
     title: "ECI-Secure Vote - Blockchain Remote Voting",
-    imageUrl: "/proj/eci.webp",
     date: "Oct 2025",
     description: `Problem:
 Traditional voting systems limit accessibility and raise concerns around security and coercion.
@@ -170,7 +177,6 @@ ECI Secure Vote provides a secure remote voting platform powered by advanced cry
   },
   {
     title: "RBAC - Role-Based Access Control",
-    imageUrl: "/proj/rbac.webp",
     date: "March 2026",
     description: `A Role-Based Access Control (RBAC) system designed to manage and enforce secure authentication and authorization across applications.`,
     tech: ["JWT", "BCRYPT", "EXPRESS.JS"],
@@ -181,7 +187,6 @@ ECI Secure Vote provides a secure remote voting platform powered by advanced cry
   },
   {
     title: "Interactive Tip Calculator - Bill Splitter",
-    imageUrl: "/proj/interactive.webp",
     date: "Jul 2025",
     description: "A platform to calculate Tip amount and its distribution among every individual.",
     tech: ["HTML", "CSS", "JAVASCRIPT"],
@@ -192,24 +197,7 @@ ECI Secure Vote provides a secure remote voting platform powered by advanced cry
     ],
   },
   {
-    title: "GoCrawl - High-Performance Web Crawler",
-    imageUrl: "/proj/gocrawl.svg",
-    date: "June 2026",
-    description: `Problem:
-Crawling the web at high throughput can be slow and inefficient when implemented sequentially, leading to long runtimes, missed links, and duplicate visits.
-
-Solution:
-GoCrawl is a high-performance, concurrent web crawler written in Go that uses Goroutines and Channels for parallel fetching, efficient URL deduplication, and configurable traversal limits to maximize throughput while avoiding duplicates.`,
-    tech: ["GO", "GOROUTINES", "CHANNELS"],
-    status: "Completed" as const,
-    links: [
-      { label: "Live Demo", href: "" },
-      { label: "View Code", href: "https://github.com/Saurabh-1785/gocrawl.git" },
-    ],
-  },
-  {
     title: "CryptX - Parallel File Encryption Engine",
-    imageUrl: "/proj/cryptx.webp",
     date: "June 2026",
     description: `Problem:
 Encrypting large directory trees sequentially is slow and resource-inefficient, which hinders backups and secure transfers for large datasets.
@@ -253,6 +241,8 @@ const FormattedDescription = ({ text }: { text: string }) => {
 
 export default function ProjectsPage() {
   const [infoOpen, setInfoOpen] = useState<string | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  useScrollReveal(gridRef, ".reveal-card");
 
   // Helper to extract a short snippet from the description for the card
   const getShortDescription = (desc: string) => {
@@ -264,47 +254,17 @@ export default function ProjectsPage() {
 
   return (
     <div className="relative min-h-screen">
-      {/* Minimal Professional Background */}
-      <div className="pointer-events-none fixed inset-0 -z-10 flex justify-center overflow-hidden">
-        {/* Subtle Ambient Glow */}
-        <div className="absolute top-[-20%] w-[80%] md:w-[60%] h-[500px] bg-accent/10 blur-[120px] rounded-full" />
-        {/* Lightweight Grid Pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] bg-[size:3rem_3rem] opacity-[0.03] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]" />
-      </div>
-
       <div className="max-w-7xl mx-auto py-12 px-6 md:px-12 relative z-10">
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
-          <div>
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-8 h-[1px] bg-accent"></div>
-              <span className="text-accent font-mono text-sm tracking-widest">02</span>
-            </div>
-            <h2 className="text-5xl md:text-6xl font-black tracking-tight text-foreground mb-6">
-              My <span className="text-accent">Projects</span>
-            </h2>
-            <p className="text-secondary max-w-md leading-relaxed text-sm">
-              A collection of things I've built, explored and shipped. Each project taught me something new.
-            </p>
-          </div>
-
-          <div className="hidden md:block relative group">
-            <div className="absolute inset-0 bg-accent/5 rounded-xl border border-accent/20 border-dashed transform -skew-x-6 transition-transform duration-500 group-hover:skew-x-0" />
-            <div className="relative p-6 font-mono text-xs text-secondary leading-loose">
-              <div className="flex items-center gap-3">
-                <span className="text-accent">{'>'}</span>
-                Building ideas. Solving problems.
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-accent">{'>'}</span>
-                One project at a time.
-              </div>
-            </div>
-          </div>
-        </div>
+        <PageHeader
+          index="02"
+          title="My"
+          accent="Projects"
+          description="A collection of things I've built, explored and shipped. Each project taught me something new."
+          lines={["Building ideas. Solving problems.", "One project at a time."]}
+        />
 
         {/* Grid Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-16">
+        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-16">
           {[...projects]
             .sort((a, b) => {
               // Pin specifically marked projects to the top
@@ -330,22 +290,30 @@ export default function ProjectsPage() {
               };
               return parseDate(b.date) - parseDate(a.date);
             })
-            .map((project) => {
+            .map((project, idx) => {
               const githubLink = project.links.find(l => l.label === "View Code")?.href;
               const demoLink = project.links.find(l => l.label === "Live Demo")?.href;
               const date = project.date;
 
               return (
-                <div
+                <TiltCard
                   key={project.title}
-                  className="group flex flex-col bg-card/50 border border-edge rounded-[24px] overflow-hidden hover:border-accent/50 hover:bg-card transition-all duration-500 hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:hover:shadow-[0_8px_30px_rgba(0,0,0,0.3)] cursor-pointer"
+                  max={5}
+                  data-cursor="Details"
+                  className="reveal-card group flex flex-col bg-card/50 border border-edge rounded-[24px] overflow-hidden hover:border-accent/50 hover:bg-card transition-[border-color,background-color,box-shadow] duration-500 hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:hover:shadow-[0_8px_30px_rgba(0,0,0,0.3)] cursor-pointer"
                   onClick={() => setInfoOpen(project.title)}
                 >
                   {/* Image Container (Replaced with Green Dots) */}
                   <div
                     className="relative h-[120px] overflow-hidden bg-card-alt shrink-0 transition-colors duration-500"
                   >
-                    <div className="absolute inset-0 bg-[radial-gradient(circle,#10b981_1.5px,transparent_1.5px)] bg-[size:20px_20px] opacity-20 group-hover:opacity-40 transition-opacity duration-500" />
+                    <div className="absolute inset-0 bg-[radial-gradient(circle,#10b981_1.5px,transparent_1.5px)] bg-[size:20px_20px] opacity-20 group-hover:opacity-40 transition-[opacity,background-position] duration-700 group-hover:bg-[position:10px_10px]" />
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-4 -bottom-[0.18em] font-display font-extrabold leading-none tracking-tighter text-[6rem] text-outline opacity-30 transition-[opacity,translate] duration-500 group-hover:opacity-80 group-hover:-translate-y-1.5"
+                    >
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
                     <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/40 to-transparent opacity-80 group-hover:opacity-50 transition-opacity duration-500" />
                   </div>
 
@@ -357,7 +325,7 @@ export default function ProjectsPage() {
                     </div>
 
                     <h3
-                      className="text-base sm:text-lg md:text-xl font-black text-foreground mb-2 line-clamp-2 group-hover:text-accent transition-colors leading-tight"
+                      className="font-display text-lg sm:text-xl md:text-[22px] font-bold tracking-tight text-foreground mb-2 line-clamp-2 group-hover:text-accent transition-colors leading-tight"
                     >
                       {project.title}
                     </h3>
@@ -415,7 +383,7 @@ export default function ProjectsPage() {
                       </a>
                     </div>
                   </div>
-                </div>
+                </TiltCard>
               );
             })}
         </div>

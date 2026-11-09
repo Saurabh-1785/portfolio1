@@ -8,66 +8,53 @@ interface ExpertiseCardProps {
 
 const skillMap: Record<string, { iconUrl: string; darkInvert?: boolean }> = {
   "C/C++": {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg",
+    iconUrl: "/icons/cplusplus.svg",
   },
   JavaScript: {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
+    iconUrl: "/icons/javascript.svg",
   },
   TypeScript: {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg",
+    iconUrl: "/icons/typescript.svg",
   },
   React: {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
+    iconUrl: "/icons/react.svg",
   },
   "Next.js": {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg",
+    iconUrl: "/icons/nextjs.svg",
     darkInvert: true,
   },
   "HTML/CSS": {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
+    iconUrl: "/icons/html5.svg",
   },
   "Git/Github": {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg",
+    iconUrl: "/icons/git.svg",
   },
   "Node.js": {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
+    iconUrl: "/icons/nodejs.svg",
   },
   Express: {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg",
+    iconUrl: "/icons/express.svg",
     darkInvert: true,
   },
   Linux: {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linux/linux-original.svg",
+    // linux-plain (2.8 kB) instead of linux-original (194 kB)
+    iconUrl: "/icons/linux.svg",
+    darkInvert: true,
   },
   Python: {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+    iconUrl: "/icons/python.svg",
   },
   Tailwind: {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg",
+    iconUrl: "/icons/tailwindcss.svg",
   },
   MongoDB: {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg",
+    iconUrl: "/icons/mongodb.svg",
   },
   PostgreSQL: {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg",
+    iconUrl: "/icons/postgresql.svg",
   },
   Postman: {
-    iconUrl:
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postman/postman-original.svg",
+    iconUrl: "/icons/postman.svg",
   },
 };
 
@@ -97,6 +84,9 @@ export default function ExpertiseCard({ skills }: ExpertiseCardProps) {
                   <img
                     src={info.iconUrl}
                     alt={skill}
+                    width={36}
+                    height={36}
+                    decoding="async"
                     className={`w-9 h-9 transition-all duration-300 grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-100${info.darkInvert ? " dark:invert" : ""
                       }`}
                   />
@@ -121,6 +111,9 @@ export default function ExpertiseCard({ skills }: ExpertiseCardProps) {
                   <img
                     src={info.iconUrl}
                     alt={skill}
+                    width={36}
+                    height={36}
+                    decoding="async"
                     className={`w-9 h-9 transition-all duration-300 grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-100${info.darkInvert ? " dark:invert" : ""
                       }`}
                   />

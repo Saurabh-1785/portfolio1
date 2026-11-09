@@ -4,6 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { StaggeredMenu } from "./StaggeredMenu";
+import ScrollProgress from "./fx/ScrollProgress";
+import { Magnetic, RollText } from "./fx/primitives";
+import { useIntroTimeline } from "./fx/hooks";
 
 const navLinks = [
   { href: "/projects", label: "PROJECTS" },
@@ -32,6 +35,12 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLUListElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Slide the nav down as the intro curtain lifts (sahor-style).
+  useIntroTimeline(headerRef, (tl) => {
+    tl.from(".hdr-item", { yPercent: -160, opacity: 0, duration: 1.1, stagger: 0.06 }, 0.1);
+  });
 
   useEffect(() => {
     setMounted(true);
@@ -76,6 +85,7 @@ export default function Header() {
 
   return (
     <header
+      ref={headerRef}
       className={`py-4 sticky top-0 w-full z-[1000] transition-all duration-300 ${
         scrolled
           ? "bg-page/85 backdrop-blur-md border-b border-edge/10 shadow-sm"
@@ -85,9 +95,13 @@ export default function Header() {
       <nav className="max-w-[1280px] mx-auto flex justify-between items-center px-4 md:px-6 gap-2 overflow-hidden">
         <Link
           href="/"
-          className="text-[12px] md:text-[14px] font-black text-foreground no-underline tracking-[0.15em] transition-all duration-200 hover:text-accent shrink-0 truncate max-w-[65%] md:max-w-none"
+          className="hdr-item group/logo flex items-center gap-2 text-[12px] md:text-[14px] font-black text-foreground no-underline tracking-[0.15em] transition-colors duration-200 hover:text-accent shrink-0 truncate max-w-[65%] md:max-w-none"
         >
-          <span className="hidden md:inline text-foreground">SAURABH <span className="text-secondary font-medium tracking-normal ml-2 opacity-50">| DEVELOPER</span></span>
+          <span className="relative flex w-2 h-2 shrink-0" aria-hidden="true">
+            <span className="fx-ping absolute inset-0 rounded-full bg-accent opacity-70" />
+            <span className="relative w-2 h-2 rounded-full bg-accent" />
+          </span>
+          <span className="hidden md:inline-flex items-center text-foreground"><RollText text="SAURABH" /> <span className="text-secondary font-medium tracking-normal ml-2 opacity-50">| DEVELOPER</span></span>
           <span className="md:hidden">SAURABH</span>
         </Link>
         <div className="flex items-center gap-3">
@@ -98,14 +112,14 @@ export default function Header() {
             id="navMenu"
           >
             {navLinks.map((link) => (
-              <li key={link.href} className="w-auto">
+              <li key={link.href} className="hdr-item w-auto">
                 <Link
                   href={link.href}
                   className={`block text-center py-2 text-[12px] px-2 cursor-pointer transition-all duration-300 no-underline tracking-[0.2em] font-black uppercase relative group ${
                     pathname === link.href ? "text-accent" : "text-foreground/60 hover:text-foreground"
                   }`}
                 >
-                  {link.label}
+                  <RollText text={link.label} />
                   {/* Active/Hover indicator line */}
                   <span className={`absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-[2px] bg-accent transition-all duration-300 group-hover:w-full ${
                     pathname === link.href ? "w-full" : ""
@@ -116,6 +130,7 @@ export default function Header() {
           </ul>
 
           {/* Theme Toggle Button */}
+          <Magnetic strength={0.4} className="hdr-item">
           <button
             className="w-10 h-10 rounded-full bg-transparent text-foreground cursor-pointer flex items-center justify-center transition-all duration-200 shrink-0 hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
             onClick={toggleTheme}
@@ -158,9 +173,10 @@ export default function Header() {
               </svg>
             )}
           </button>
+          </Magnetic>
 
           {/* Staggered Navigation Menu for Mobile Devices */}
-          <div className="md:hidden flex items-center">
+          <div className="hdr-item md:hidden flex items-center">
             <StaggeredMenu
               position="right"
               items={menuItems}
@@ -174,6 +190,7 @@ export default function Header() {
           </div>
         </div>
       </nav>
+      <ScrollProgress />
     </header>
   );
 }

@@ -1,6 +1,9 @@
 "use client";
 
-import React from "react";
+import PageHeader from "@/components/fx/PageHeader";
+import React, { useRef } from "react";
+import { TiltCard } from "@/components/fx/primitives";
+import { useScrollReveal } from "@/components/fx/hooks";
 
 const blogs = [
   {
@@ -13,49 +16,23 @@ const blogs = [
 ];
 
 export default function OtherPage() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  useScrollReveal(gridRef, ".reveal-card");
+
   return (
     <div className="relative min-h-screen">
-      {/* Minimal Professional Background */}
-      <div className="pointer-events-none fixed inset-0 -z-10 flex justify-center overflow-hidden">
-        {/* Subtle Ambient Glow */}
-        <div className="absolute top-[-20%] w-[80%] md:w-[60%] h-[500px] bg-accent/10 blur-[120px] rounded-full" />
-        {/* Lightweight Grid Pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] bg-[size:3rem_3rem] opacity-[0.03] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]" />
-      </div>
-
       <div className="max-w-7xl mx-auto py-12 px-6 md:px-12 relative z-10">
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8 pb-8 md:pb-12 border-b border-edge/20">
-          <div>
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-8 h-[1px] bg-accent"></div>
-              <span className="text-accent font-mono text-sm tracking-widest">04</span>
-            </div>
-            <h2 className="text-5xl md:text-6xl font-black tracking-tight text-foreground mb-6">
-              Blogs <span className="text-accent">& Articles</span>
-            </h2>
-            <p className="text-secondary max-w-md leading-relaxed text-sm">
-              My technical articles, blog posts, and documentations. Read about my learnings, architectural insights, and tutorials.
-            </p>
-          </div>
-
-          <div className="hidden md:block relative group">
-            <div className="absolute inset-0 bg-accent/5 rounded-xl border border-accent/20 border-dashed transform -skew-x-6 transition-transform duration-500 group-hover:skew-x-0" />
-            <div className="relative p-6 font-mono text-xs text-secondary leading-loose">
-              <div className="flex items-center gap-3">
-                <span className="text-accent">{'>'}</span>
-                Writing. Sharing.
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-accent">{'>'}</span>
-                Teaching developer communities.
-              </div>
-            </div>
-          </div>
-        </div>
+        <PageHeader
+          index="04"
+          title="Blogs"
+          accent="& Articles"
+          description="My technical articles, blog posts, and documentations. Read about my learnings, architectural insights, and tutorials."
+          lines={["Writing. Sharing.", "Teaching developer communities."]}
+          bordered
+        />
 
         {/* Grid Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-16">
+        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-16">
           {[...blogs]
             .sort((a, b) => {
               const months: Record<string, number> = {
@@ -74,9 +51,11 @@ export default function OtherPage() {
               return parseDate(b.date) - parseDate(a.date);
             })
             .map((blog) => (
-              <div
+              <TiltCard
                 key={blog.title}
-                className="group flex flex-col bg-card/50 border border-edge rounded-[24px] overflow-hidden hover:border-accent/50 hover:bg-card transition-all duration-500 hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:hover:shadow-[0_8px_30px_rgba(0,0,0,0.3)] cursor-pointer"
+                max={5}
+                data-cursor="Read"
+                className="reveal-card group flex flex-col bg-card/50 border border-edge rounded-[24px] overflow-hidden hover:border-accent/50 hover:bg-card transition-[border-color,background-color,box-shadow] duration-500 hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:hover:shadow-[0_8px_30px_rgba(0,0,0,0.3)] cursor-pointer"
                 onClick={() => blog.link && window.open(blog.link, "_blank", "noopener,noreferrer")}
               >
                 {/* Image Container (Green Dot Grid Layout) */}
@@ -94,7 +73,7 @@ export default function OtherPage() {
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-xl md:text-xl font-black text-foreground mb-2 line-clamp-2 group-hover:text-accent transition-colors">
+                  <h3 className="font-display text-xl md:text-[22px] font-bold tracking-tight text-foreground mb-2 line-clamp-2 group-hover:text-accent transition-colors leading-tight">
                     {blog.title}
                   </h3>
 
@@ -142,7 +121,7 @@ export default function OtherPage() {
                     </a>
                   </div>
                 </div>
-              </div>
+              </TiltCard>
             ))}
         </div>
 
