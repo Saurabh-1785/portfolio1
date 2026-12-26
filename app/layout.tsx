@@ -6,6 +6,7 @@ import Preloader from "@/components/fx/Preloader";
 import Cursor from "@/components/fx/Cursor";
 import PageTransition from "@/components/fx/PageTransition";
 import FxRoot from "@/components/fx/FxRoot";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -20,13 +21,17 @@ const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
 });
 
+const description =
+  "Saurabh Chauhan is a full-stack developer at NIT Hamirpur building AI products, distributed systems and web apps, and contributing to open source.";
+
 export const metadata: Metadata = {
-  title: "Saurabh Chauhan",
-  description:
-    "Explore the portfolio of Saurabh Chauhan — featuring web apps, coding projects, and a passion for learning new technologies.",
-  keywords: "Saurabh Chauhan, portfolio, web developer",
-  authors: [{ name: "Saurabh Chauhan" }],
+  metadataBase: new URL(SITE.url),
+  title: { default: `${SITE.name} | Full-Stack Developer`, template: `%s | ${SITE.name}` },
+  description,
+  authors: [{ name: SITE.name, url: SITE.url }],
   icons: { icon: "/favicon.png" },
+  openGraph: { type: "website", siteName: SITE.name, images: ["/Saurabh-640.webp"] },
+  twitter: { card: "summary", creator: "@master_Saurabh_" },
 };
 
 // Runs before first paint:

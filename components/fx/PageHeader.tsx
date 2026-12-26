@@ -53,9 +53,9 @@ export default function PageHeader({ index, title, accent, description, lines, b
             <div className="ph-rule w-8 h-[1px] bg-accent" />
             <span className="ph-index text-accent font-mono text-sm tracking-widest">{index}</span>
           </div>
-          <h2 className="font-display text-5xl md:text-7xl font-extrabold tracking-tight text-foreground mb-6 leading-[1.02]">
+          <h1 className="font-display text-5xl md:text-7xl font-extrabold tracking-tight text-foreground mb-6 leading-[1.02]">
             <SplitChars text={title} /> <SplitChars text={accent} className="text-accent" />
-          </h2>
+          </h1>
           <p className="ph-desc text-secondary max-w-md leading-relaxed text-sm">{description}</p>
         </div>
 

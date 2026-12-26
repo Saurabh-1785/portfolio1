@@ -1,38 +1,35 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { sendContactMessage } from "@/lib/contact";
+import { SOCIAL } from "@/lib/site";
 import GiantWordmark from "./fx/GiantWordmark";
 import LocalTime from "./fx/LocalTime";
 import { Magnetic, RollText } from "./fx/primitives";
+import { ArrowUpRight } from "./icons";
 
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Projects", href: "/projects" },
   { name: "Work", href: "/work" },
+  { name: "Contact", href: "/contact" },
   { name: "Other", href: "/other" },
 ];
 
 const socialLinks = [
-  { name: "LinkedIn", href: "https://www.linkedin.com/in/saurabh-chauhan-a96413323/" },
-  { name: "GitHub", href: "https://github.com/Saurabh-1785" },
-  { name: "LeetCode", href: "https://leetcode.com/Saurabh_chauhan786/" },
-  { name: "X / Twitter", href: "https://x.com/master_Saurabh_" },
+  { name: "LinkedIn", href: SOCIAL.linkedin },
+  { name: "GitHub", href: SOCIAL.github },
+  { name: "LeetCode", href: SOCIAL.leetcode },
+  { name: "X / Twitter", href: SOCIAL.x },
 ];
 
-const ArrowUpRight = ({ className = "" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <line x1="7" y1="17" x2="17" y2="7" />
-    <polyline points="7 7 17 7 17 17" />
-  </svg>
-);
-
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/saurabhchauhan1785@gmail.com";
-const FORM_TIMEOUT_MS = 25_000;
-
-type FormSubmitResponse = { success?: string | boolean; message?: string };
+const BUILD_DATE = process.env.NEXT_PUBLIC_BUILD_DATE ?? "";
 
 const Footer = () => {
+  // The contact page has its own, fuller form.
+  const showForm = usePathname() !== "/contact";
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -43,53 +40,17 @@ const Footer = () => {
     setStatus("loading");
     setErrorMsg("");
 
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), FORM_TIMEOUT_MS);
-
-    try {
-      const response = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          _replyto: email,
-          _subject: "New contact request from your portfolio",
-          _template: "table",
-          message: `A visitor with email ${email} wants to get in touch with you from your portfolio.`,
-        }),
-        signal: controller.signal,
-      });
-
-      // FormSubmit answers HTTP 200 even when it did NOT deliver (e.g. the form
-      // still needs activation), so trust its `success` flag, not just the status.
-      const data = (await response.json().catch(() => null)) as FormSubmitResponse | null;
-      const delivered = response.ok && data !== null && String(data.success) === "true";
-
-      if (delivered) {
-        setStatus("success");
-        setEmail("");
-        setTimeout(() => setStatus("idle"), 6000);
-      } else {
-        console.error("FormSubmit rejected the submission", response.status, data);
-        setErrorMsg(
-          data?.message ||
-            `The mail service is unavailable right now (error ${response.status}). Please try again in a minute.`
-        );
-        setStatus("error");
-      }
-    } catch (error) {
-      console.error(error);
-      setErrorMsg(
-        error instanceof DOMException && error.name === "AbortError"
-          ? "The mail service is taking too long to respond. Please try again in a minute."
-          : "Couldn't reach the mail service. Check your connection and try again."
-      );
+    const result = await sendContactMessage(
+      { email, message: `A visitor with email ${email} wants to get in touch with you from your portfolio.` },
+      "New contact request from your portfolio"
+    );
+    if (result.ok) {
+      setStatus("success");
+      setEmail("");
+      setTimeout(() => setStatus("idle"), 6000);
+    } else {
+      setErrorMsg(result.error);
       setStatus("error");
-    } finally {
-      window.clearTimeout(timer);
     }
   };
 
@@ -97,6 +58,7 @@ const Footer = () => {
     <footer id="contact" className="relative w-full mt-16 bg-page overflow-hidden scroll-mt-20 border-t border-edge/15">
       <div className="max-w-[1280px] mx-auto px-4 md:px-6">
         {/* ── Call to action ── */}
+        {showForm && (
         <div className="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-12 lg:gap-16 py-16 md:py-24 border-b border-edge/15">
           <div>
             <span className="fx-label">(Contact)</span>
@@ -144,6 +106,7 @@ const Footer = () => {
             </p>
           </form>
         </div>
+        )}
 
         {/* ── Index columns ── */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10 py-12 md:py-14">
@@ -206,8 +169,8 @@ const Footer = () => {
 
         {/* ── Bottom bar ── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-5 border-t border-edge/15 text-[10px] font-bold tracking-[0.18em] uppercase text-muted">
-          <span>© 2026 Saurabh Chauhan — All rights reserved</span>
-          <span>Last updated 2026-06-29</span>
+          <span>© {BUILD_DATE.slice(0, 4)} Saurabh Chauhan — All rights reserved</span>
+          <span>Last updated {BUILD_DATE}</span>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

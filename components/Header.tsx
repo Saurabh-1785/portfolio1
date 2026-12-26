@@ -7,10 +7,12 @@ import { StaggeredMenu } from "./StaggeredMenu";
 import ScrollProgress from "./fx/ScrollProgress";
 import { Magnetic, RollText } from "./fx/primitives";
 import { useIntroTimeline } from "./fx/hooks";
+import { SOCIAL } from "@/lib/site";
 
 const navLinks = [
   { href: "/projects", label: "PROJECTS" },
   { href: "/work", label: "WORK" },
+  { href: "/contact", label: "CONTACT" },
   { href: "/other", label: "OTHER" },
 ];
 
@@ -18,13 +20,14 @@ const menuItems = [
   { label: "Home", ariaLabel: "Go to home page", link: "/" },
   { label: "Projects", ariaLabel: "View projects", link: "/projects" },
   { label: "Work", ariaLabel: "View work experience", link: "/work" },
+  { label: "Contact", ariaLabel: "Get in touch", link: "/contact" },
   { label: "Other", ariaLabel: "View blogs and other info", link: "/other" },
 ];
 
 const socialItems = [
-  { label: "LinkedIn", link: "https://www.linkedin.com/in/saurabh-chauhan-a96413323/" },
-  { label: "GitHub", link: "https://github.com/Saurabh-1785" },
-  { label: "Twitter", link: "https://x.com/master_Saurabh_" },
+  { label: "LinkedIn", link: SOCIAL.linkedin },
+  { label: "GitHub", link: SOCIAL.github },
+  { label: "Twitter", link: SOCIAL.x },
 ];
 
 export default function Header() {

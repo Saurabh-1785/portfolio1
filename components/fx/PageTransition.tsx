@@ -17,6 +17,7 @@ const LABELS: Record<string, string> = {
   "/projects": "Projects",
   "/work": "Work",
   "/other": "Other",
+  "/contact": "Contact",
 };
 
 /**

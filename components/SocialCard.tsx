@@ -1,4 +1,5 @@
 import React from "react";
+import { SITE, SOCIAL } from "@/lib/site";
 import { Magnetic } from "./fx/primitives";
 
 export default function SocialCard() {
@@ -23,7 +24,7 @@ export default function SocialCard() {
             {/* GitHub Button */}
             <Magnetic strength={0.5} className="social-icon">
             <a
-              href="https://github.com/Saurabh-1785"
+              href={SOCIAL.github}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
@@ -38,7 +39,7 @@ export default function SocialCard() {
             {/* LinkedIn Button */}
             <Magnetic strength={0.5} className="social-icon">
             <a
-              href="https://www.linkedin.com/in/saurabh-chauhan-a96413323/"
+              href={SOCIAL.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
@@ -53,7 +54,7 @@ export default function SocialCard() {
             {/* LeetCode Button */}
             <Magnetic strength={0.5} className="social-icon">
             <a
-              href="https://leetcode.com/Saurabh_chauhan786/"
+              href={SOCIAL.leetcode}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LeetCode"
@@ -85,7 +86,7 @@ export default function SocialCard() {
             {/* X / Twitter Button */}
             <Magnetic strength={0.5} className="social-icon">
             <a
-              href="https://x.com/master_Saurabh_"
+              href={SOCIAL.x}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Twitter / X"
@@ -114,7 +115,7 @@ export default function SocialCard() {
             </span>
             <Magnetic strength={0.3}>
             <a
-              href="https://drive.google.com/file/d/1RPKQ3kfCMyN5dpZjx9Ohz_gcZgGZ8cpa/view?usp=drivesdk"
+              href={SITE.resume}
               target="_blank"
               rel="noopener noreferrer"
               data-cursor="Open"

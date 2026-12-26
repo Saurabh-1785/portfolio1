@@ -10,6 +10,15 @@ const skillMap: Record<string, { iconUrl: string; darkInvert?: boolean }> = {
   "C/C++": {
     iconUrl: "/icons/cplusplus.svg",
   },
+  Go: {
+    iconUrl: "/icons/go.svg",
+  },
+  Redis: {
+    iconUrl: "/icons/redis.svg",
+  },
+  Docker: {
+    iconUrl: "/icons/docker.svg",
+  },
   JavaScript: {
     iconUrl: "/icons/javascript.svg",
   },

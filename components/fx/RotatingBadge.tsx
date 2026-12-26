@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useId } from "react";
 
 /** Circular text badge that spins slowly; speeds up on hover. */
 export default function RotatingBadge({
   text = "AVAILABLE FOR WORK • LET'S TALK • ",
-  href = "#contact",
+  href = "/contact",
   className = "",
 }: {
   text?: string;
@@ -14,7 +15,7 @@ export default function RotatingBadge({
 }) {
   const id = useId().replace(/:/g, "");
   return (
-    <a
+    <Link
       href={href}
       aria-label="Available for work — get in touch"
       data-cursor="Say hi"
@@ -37,6 +38,6 @@ export default function RotatingBadge({
           <polyline points="7 7 17 7 17 17" />
         </svg>
       </span>
-    </a>
+    </Link>
   );
 }

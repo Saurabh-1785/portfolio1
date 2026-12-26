@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GitHubCalendar } from "react-github-calendar";
+import { GitHubCalendar, type Activity } from "react-github-calendar";
+import { SITE, SOCIAL } from "@/lib/site";
 import { RollText } from "./fx/primitives";
 
 type ThemeMode = "light" | "dark";
+
+const WEEKS_SHOWN = 34;
 
 export default function GitHubContributionCard() {
   const [mounted, setMounted] = useState(false);
@@ -31,10 +34,8 @@ export default function GitHubContributionCard() {
     return () => observer.disconnect();
   }, []);
 
-  // Helper to slice GitHub calendar contributions to a balanced timeframe (34 weeks)
-  const selectContributions = (contributions: any[]) => {
-    return contributions.slice(-238);
-  };
+  // Slice to a timeframe that fits the card
+  const selectContributions = (contributions: Activity[]) => contributions.slice(-WEEKS_SHOWN * 7);
 
   // Skeleton loader during hydration
   if (!mounted) {
@@ -65,12 +66,12 @@ export default function GitHubContributionCard() {
           <div className="w-7 h-[2px] bg-accent/60 mt-1.5 rounded" />
         </div>
         <a
-          href="https://github.com/Saurabh-1785"
+          href={SOCIAL.github}
           target="_blank"
           rel="noopener noreferrer"
           className="group/gh flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] uppercase text-secondary hover:text-accent transition-colors duration-300"
         >
-          <RollText text="@Saurabh-1785" />
+          <RollText text={`@${SITE.githubUser}`} />
           <svg className="w-3 h-3 transition-transform duration-300 group-hover/gh:rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <line x1="7" y1="17" x2="17" y2="7" />
             <polyline points="7 7 17 7 17 17" />
@@ -79,7 +80,8 @@ export default function GitHubContributionCard() {
       </div>
       <div className="flex-1 overflow-x-auto no-scrollbar w-full py-2 flex items-center justify-start min-[480px]:justify-center">
         <GitHubCalendar
-          username="Saurabh-1785"
+          username={SITE.githubUser}
+          labels={{ totalCount: `{{count}} contributions in the last ${WEEKS_SHOWN} weeks` }}
           transformData={selectContributions}
           colorScheme={theme}
           blockSize={13}

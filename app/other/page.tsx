@@ -23,7 +23,7 @@ export default function OtherPage() {
     <div className="relative min-h-screen">
       <div className="max-w-7xl mx-auto py-12 px-6 md:px-12 relative z-10">
         <PageHeader
-          index="04"
+          index="05"
           title="Blogs"
           accent="& Articles"
           description="My technical articles, blog posts, and documentations. Read about my learnings, architectural insights, and tutorials."

@@ -1,45 +1,20 @@
-import React from "react";
 import Link from "next/link";
+import type { Project } from "@/data/projects";
 import { RollText } from "./fx/primitives";
+import { ArrowUpRight } from "./icons";
 
-interface Project {
-  title: string;
-  shortDescription: string;
-  description: string;
-  github?: string;
-  demo?: string;
-  status: "Completed" | "In Progress";
-  mobileOnly?: boolean;
-}
-
-interface WorkHistory {
+interface WorkRow {
   title: string;
   role: string;
   duration: string;
-  icon: string;
+  href: string;
 }
 
 interface ProjectGridProps {
   projects: Project[];
-  workHistory: WorkHistory[];
-  onOpenInfo: (title: string) => void;
+  work: WorkRow[];
+  onOpen: (project: Project) => void;
 }
-
-const ArrowUpRight = ({ className = "" }: { className?: string }) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <line x1="7" y1="17" x2="17" y2="7" />
-    <polyline points="7 7 17 7 17 17" />
-  </svg>
-);
 
 const SectionHead = ({ label, href }: { label: string; href: string }) => (
   <div className="flex items-start justify-between mb-5 w-full">
@@ -57,7 +32,7 @@ const SectionHead = ({ label, href }: { label: string; href: string }) => (
   </div>
 );
 
-export default function ProjectGrid({ projects, workHistory, onOpenInfo }: ProjectGridProps) {
+export default function ProjectGrid({ projects, work, onOpen }: ProjectGridProps) {
   return (
     <div
       data-spotlight-card
@@ -66,22 +41,22 @@ export default function ProjectGrid({ projects, workHistory, onOpenInfo }: Proje
       {/* ==================== WORK ==================== */}
       <SectionHead label="Work" href="/work" />
       <ul className="-mx-6 md:-mx-7 border-t border-edge/15">
-        {workHistory.map((work, i) => (
-          <li key={work.title}>
+        {work.map((item, i) => (
+          <li key={item.title}>
             <Link
-              href="/work"
+              href={item.href}
               className="fx-row group/row grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 sm:gap-4 px-6 md:px-7 py-4 border-b border-edge/15 no-underline"
             >
               <span className="fx-row-fill" aria-hidden="true" />
               <span className="relative font-mono text-[11px] text-accent">{String(i + 1).padStart(2, "0")}</span>
               <span className="relative min-w-0">
                 <span className="block font-display text-[15px] md:text-[17px] font-semibold tracking-tight text-foreground line-clamp-2 sm:line-clamp-1 transition-[color,translate] duration-500 group-hover/row:text-accent group-hover/row:translate-x-1">
-                  {work.title}
+                  {item.title}
                 </span>
-                <span className="block text-[11px] font-medium text-muted mt-0.5">{work.role}</span>
+                <span className="block text-[11px] font-medium text-muted mt-0.5">{item.role}</span>
               </span>
               <span className="relative flex items-center gap-2 text-[10px] font-bold tracking-[0.16em] uppercase text-secondary/80 whitespace-nowrap">
-                <span className="hidden min-[480px]:inline">{work.duration}</span>
+                <span className="hidden min-[480px]:inline">{item.duration}</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-accent opacity-0 -translate-x-1 transition-[opacity,translate] duration-300 group-hover/row:opacity-100 group-hover/row:translate-x-0" />
               </span>
             </Link>
@@ -96,9 +71,9 @@ export default function ProjectGrid({ projects, workHistory, onOpenInfo }: Proje
       <div className="-mx-6 md:-mx-7 -mb-6 md:-mb-7 flex-1 grid grid-cols-1 sm:grid-cols-3 border-t border-edge/15">
         {projects.map((project, i) => (
           <article
-            key={project.title}
+            key={project.name}
             data-cursor="Open"
-            onClick={() => onOpenInfo(project.title)}
+            onClick={() => onOpen(project)}
             className="mini-project fx-row group/p flex flex-col px-6 md:px-7 py-6 cursor-pointer border-edge/15 [&:not(:first-child)]:border-t sm:[&:not(:first-child)]:border-t-0 sm:[&:not(:first-child)]:border-l"
           >
             <span className="fx-row-fill" aria-hidden="true" />
@@ -107,17 +82,17 @@ export default function ProjectGrid({ projects, workHistory, onOpenInfo }: Proje
               <span className="font-mono text-[11px] text-accent">{String(i + 1).padStart(2, "0")}</span>
               <span className="flex items-center gap-1.5 text-[9px] font-bold tracking-[0.18em] uppercase text-muted">
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${project.status === "Completed" ? "bg-accent" : "bg-amber-400"}`}
+                  className={`w-1.5 h-1.5 rounded-full ${project.status === "Prototype" ? "bg-amber-400" : "bg-accent"}`}
                 />
                 {project.status}
               </span>
             </div>
 
             <h4 className="relative mt-8 font-display text-xl md:text-[22px] font-bold tracking-tight leading-tight text-foreground transition-colors duration-300 group-hover/p:text-accent">
-              {project.title}
+              {project.name}
             </h4>
-            <p className="relative mt-2 text-[12.5px] leading-relaxed text-secondary/80 line-clamp-3">
-              {project.shortDescription}
+            <p className="relative mt-2 text-[12.5px] leading-relaxed text-secondary/80 line-clamp-4">
+              {project.summary}
             </p>
 
             <div className="relative mt-auto pt-6 flex items-center gap-4 text-[10px] font-bold tracking-[0.18em] uppercase">
@@ -125,26 +100,24 @@ export default function ProjectGrid({ projects, workHistory, onOpenInfo }: Proje
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onOpenInfo(project.title);
+                  onOpen(project);
                 }}
                 className="uppercase tracking-[0.18em] text-secondary hover:text-accent transition-colors duration-300 cursor-pointer"
-                aria-label={`Details about ${project.title}`}
+                aria-label={`Details about ${project.name}`}
               >
                 <RollText text="Details" />
               </button>
-              {project.github && (
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="group/l flex items-center gap-1 text-secondary hover:text-accent transition-colors duration-300"
-                  aria-label={`${project.title} source code on GitHub`}
-                >
-                  <RollText text="Code" />
-                  <ArrowUpRight className="w-2.5 h-2.5 transition-transform duration-300 group-hover/l:rotate-45" />
-                </a>
-              )}
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="group/l flex items-center gap-1 text-secondary hover:text-accent transition-colors duration-300"
+                aria-label={`${project.name} source code on GitHub`}
+              >
+                <RollText text="Code" />
+                <ArrowUpRight className="w-2.5 h-2.5 transition-transform duration-300 group-hover/l:rotate-45" />
+              </a>
               {project.demo && (
                 <a
                   href={project.demo}
@@ -152,7 +125,7 @@ export default function ProjectGrid({ projects, workHistory, onOpenInfo }: Proje
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
                   className="group/l flex items-center gap-1 text-secondary hover:text-accent transition-colors duration-300"
-                  aria-label={`${project.title} live demo`}
+                  aria-label={`${project.name} live demo`}
                 >
                   <RollText text="Live" />
                   <ArrowUpRight className="w-2.5 h-2.5 transition-transform duration-300 group-hover/l:rotate-45" />

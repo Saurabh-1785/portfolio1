@@ -1,32 +1,12 @@
 "use client";
 
-import PageHeader from "@/components/fx/PageHeader";
 import { useRef, useState } from "react";
+import OpenSource from "@/components/OpenSource";
+import PageHeader from "@/components/fx/PageHeader";
 import { useScrollReveal } from "@/components/fx/hooks";
-
-const workHistory = [
-  {
-    title: "Google Developers Groups Ludhiana - NITH Chapter",
-    role: "Web Development Lead",
-    description: "Actively involved in organizing technical workshops, hackathons, and community meetups to foster technological innovation and peer-to-peer learning. Working with the NITH Chapter to bridge the gap between academic learning and industry standards through Google technology-focused initiatives and collaborative projects.",
-    duration: "2024 - Present",
-    tags: ["Community", "Leadership", "Technical Events"],
-  },
-  {
-    title: "TEDxNIT Hamirpur",
-    role: "Core Team Member",
-    description: "Designed and developed the official TEDx NIT Hamirpur 2026 website to represent the organization’s digital presence. Built with a modern, responsive interface, it delivers a seamless user experience across devices while showcasing events, speakers, and initiatives. The platform ensures structured content delivery, smooth navigation, and a professional interface for engaging audiences and promoting TEDx activities effectively.",
-    duration: "2024 - Present",
-    tags: ["Web Dev", "Branding", "Responsive Design"],
-  },
-  {
-    title: "Google Student Ambassador",
-    role: "Student Ambassador",
-    description: "Representing Google technologies on campus, bridging the gap between developers and students. Organising peer-to-peer workshops, tech talks, and hackathons to build a vibrant developer community and help students grow their skill sets using Google Developer resources.",
-    duration: "2026 - Present",
-    tags: ["Community", "Google", "Advocacy"],
-  },
-];
+import { RollText } from "@/components/fx/primitives";
+import { ArrowUpRight } from "@/components/icons";
+import { EXPERIENCE } from "@/data/work";
 
 export default function WorkPage() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
@@ -44,14 +24,14 @@ export default function WorkPage() {
           index="03"
           title="Work"
           accent="Experience"
-          description="My professional journey, community initiatives, and roles. Click on any experience to learn more about my responsibilities and achievements."
+          description="My roles, research, community work and open source contributions. Open any row to read more and see its references."
           lines={["Collaborating. Building.", "Learning continuously."]}
           bordered
         />
 
         {/* Experience index — editorial rows */}
-        <div ref={listRef} className="w-full mb-16">
-          <div className="hidden md:grid grid-cols-[4rem_minmax(0,1fr)_13rem_9rem_2.5rem] gap-6 px-3 pb-4">
+        <div ref={listRef} className="w-full mb-20 md:mb-28">
+          <div className="hidden md:grid grid-cols-[4rem_minmax(0,1fr)_13rem_10.5rem_2.5rem] gap-6 px-3 pb-4">
             <span className="fx-label">(No.)</span>
             <span className="fx-label">(Organisation)</span>
             <span className="fx-label">(Role)</span>
@@ -60,7 +40,7 @@ export default function WorkPage() {
           </div>
 
           <ul className="border-t border-edge/25">
-            {workHistory.map((work, i) => {
+            {EXPERIENCE.map((work, i) => {
               const isExpanded = expandedIndex === i;
               const panelId = `work-panel-${i}`;
               return (
@@ -71,7 +51,7 @@ export default function WorkPage() {
                     aria-expanded={isExpanded}
                     aria-controls={panelId}
                     data-cursor={isExpanded ? "Close" : "Open"}
-                    className="fx-row group/row w-full grid grid-cols-[2.25rem_minmax(0,1fr)_auto] md:grid-cols-[4rem_minmax(0,1fr)_13rem_9rem_2.5rem] items-center gap-4 md:gap-6 px-3 py-6 md:py-8 text-left cursor-pointer"
+                    className="fx-row group/row w-full grid grid-cols-[2.25rem_minmax(0,1fr)_auto] md:grid-cols-[4rem_minmax(0,1fr)_13rem_10.5rem_2.5rem] items-center gap-4 md:gap-6 px-3 py-6 md:py-8 text-left cursor-pointer"
                   >
                     <span className="fx-row-fill" aria-hidden="true" />
                     <span className="relative font-mono text-xs text-accent">{String(i + 1).padStart(2, "0")}</span>
@@ -106,14 +86,33 @@ export default function WorkPage() {
                     id={panelId}
                     role="region"
                     aria-label={work.title}
+                    inert={!isExpanded}
                     className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${
                       isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="grid md:grid-cols-[4rem_minmax(0,1fr)_13rem_9rem_2.5rem] gap-6 px-3 pt-1 pb-9 md:pb-11">
+                      <div className="grid md:grid-cols-[4rem_minmax(0,1fr)_13rem_10.5rem_2.5rem] gap-6 px-3 pt-1 pb-9 md:pb-11">
                         <span className="hidden md:block" />
-                        <p className="text-secondary text-sm md:text-[15px] leading-[1.8] max-w-2xl">{work.description}</p>
+                        <div className="max-w-2xl">
+                          <p className="text-secondary text-sm md:text-[15px] leading-[1.8]">{work.description}</p>
+                          {work.links && (
+                            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+                              {work.links.map((link) => (
+                                <a
+                                  key={link.href}
+                                  href={link.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="group/l inline-flex items-center gap-1.5 text-[13px] font-bold text-foreground hover:text-accent transition-colors duration-300"
+                                >
+                                  <RollText text={link.label} />
+                                  <ArrowUpRight className="w-3 h-3 text-accent transition-transform duration-300 group-hover/l:rotate-45" />
+                                </a>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                         <div className="flex flex-col gap-2 md:col-span-3">
                           <span className="fx-label">(Focus)</span>
                           <p className="font-mono text-xs text-accent leading-relaxed">{work.tags.join("  /  ")}</p>
@@ -127,12 +126,8 @@ export default function WorkPage() {
           </ul>
         </div>
 
-      <div className="text-center pb-10">
-        <p className="text-secondary text-sm opacity-60">
-          More experiences coming soon...
-        </p>
+        <OpenSource />
       </div>
     </div>
-  </div>
   );
 }

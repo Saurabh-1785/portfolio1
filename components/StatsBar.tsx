@@ -1,16 +1,20 @@
 "use client";
 
-import React from "react";
+import { useGitHubStats } from "@/lib/github";
 import { CountUp } from "./fx/primitives";
 
-const stats = [
-  { value: 40, suffix: "+", label: "Projects" },
-  { value: 450, suffix: "+", label: "GitHub Commits" },
-  { value: 525, suffix: "+", label: "Contributions Made" },
-  { value: 5, suffix: "", label: "Events Organized" },
-];
+const EVENTS_ORGANIZED = 5;
 
 export default function StatsBar() {
+  // Public activity only, hence the "+".
+  const { projects, commits, contributions } = useGitHubStats();
+  const stats = [
+    { value: projects, suffix: "+", label: "Projects" },
+    { value: commits, suffix: "+", label: "GitHub Commits" },
+    { value: contributions, suffix: "+", label: "Contributions Made" },
+    { value: EVENTS_ORGANIZED, suffix: "", label: "Events Organized" },
+  ];
+
   return (
     <div
       className="group bg-[#048379] overflow-hidden transition-colors duration-200 delay-75 h-full relative w-full flex items-center justify-center"

@@ -606,3 +606,93 @@ body {
   text-transform: uppercase;
   color: var(--text-muted);
 }
+
+/* ── Contact page ── */
+.cf-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--teal-bright);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.6s var(--ease-expo);
+}
+
+.cf-field:focus-within .cf-line {
+  transform: scaleX(1);
+}
+
+.cf-field[data-invalid="true"] .cf-line {
+  background: #f43f5e;
+  transform: scaleX(1);
+}
+
+/* Rail beside the form: fills as fields are completed */
+.cf-rail {
+  transform: scaleY(var(--progress, 0));
+  transform-origin: 50% 0;
+  transition: transform 0.8s var(--ease-expo);
+}
+
+.cf-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: cf-draw 0.6s var(--ease-expo) 0.15s forwards;
+}
+
+.cf-draw--late {
+  animation-delay: 0.55s;
+}
+
+@keyframes cf-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Rings leaving the portrait like a radio signal */
+.signal-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  opacity: 0;
+  animation: signal-out 6s linear infinite;
+  animation-delay: calc(var(--i) * -1.5s);
+}
+
+@keyframes signal-out {
+  0% {
+    transform: scale(0.34);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-ring {
+    animation: none;
+    opacity: 0.35;
+    transform: scale(calc(0.46 + var(--i) * 0.18));
+  }
+
+  .cf-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .cf-line,
+  .cf-rail {
+    transition: none;
+  }
+}

@@ -105,7 +105,10 @@ export function TiltCard({
   );
 }
 
-/** Counts from 0 to `value` when scrolled into view. SSR renders the final value. */
+/**
+ * Counts up to `value` when scrolled into view, and on from the number already
+ * shown if `value` changes later. SSR renders the final value.
+ */
 export function CountUp({
   value,
   suffix = "",
@@ -116,13 +119,14 @@ export function CountUp({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const shown = useRef(0);
   const final = `${value}${suffix}`;
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
-    const obj = { v: 0 };
-    el.textContent = `0${suffix}`;
+    const obj = { v: shown.current };
+    el.textContent = `${Math.round(obj.v)}${suffix}`;
     let tween: gsap.core.Tween | undefined;
     let st: ScrollTrigger | undefined;
     const off = onIntroDone(() => {
@@ -136,6 +140,7 @@ export function CountUp({
             duration: 2,
             ease: "power3.out",
             onUpdate: () => {
+              shown.current = obj.v;
               el.textContent = `${Math.round(obj.v)}${suffix}`;
             },
           });
