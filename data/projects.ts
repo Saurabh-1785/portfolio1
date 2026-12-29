@@ -20,6 +20,25 @@ export interface Project {
 
 const PROJECT_LIST: Project[] = [
   {
+    name: "PahunchaDo",
+    tagline: "Failed-Delivery Rescue Agent",
+    date: "Dec 2026",
+    pinned: true,
+    category: "AI",
+    summary: "Multilingual chat agent that rescues failed cash-on-delivery parcels in English, Hinglish, Hindi and Tamil.",
+    description: `Problem:
+When a cash-on-delivery parcel can't be delivered, someone has to reach the customer, agree on a fix and update the courier's system before the parcel is sent back.
+
+Solution:
+PahunchaDo writes to the customer in English, Hinglish, Hindi or Tamil and settles on a new slot, a corrected address, online payment or a return. After the customer says "yes", it books the result exactly once: every retry reuses the same idempotency key, even when the courier's reply is lost.
+
+The language model only sees masked text and only returns labels, so rules decide what happens next. A delivery desk can follow every chat live, read its timeline and take over. The public demo uses simulated customers.`,
+    tech: ["TypeScript", "Fastify", "PostgreSQL", "React", "Sarvam AI"],
+    status: "Live",
+    github: "https://github.com/Saurabh-1785/PahunchaDo",
+    demo: "https://p01--ndr-rescue--jfqhpcd2kswp.code.run/",
+  },
+  {
     name: "Validra",
     tagline: "AI Product Engineering Platform",
     date: "May 2026",
@@ -55,25 +74,6 @@ Search with AI calls a Python FastAPI service that gets BM25 candidates over gRP
     tech: ["Go", "Python", "FastAPI", "gRPC", "Gemini", "pgvector", "React"],
     status: "Completed",
     github: "https://github.com/Saurabh-1785/go-search",
-  },
-  {
-    name: "saathiGPT",
-    tagline: "Failed-Delivery Rescue Agent",
-    date: "Dec 2026",
-    pinned: true,
-    category: "AI",
-    summary: "Multilingual chat agent that rescues failed cash-on-delivery parcels in English, Hinglish, Hindi and Tamil.",
-    description: `Problem:
-When a cash-on-delivery parcel can't be delivered, someone has to reach the customer, agree on a fix and update the courier's system before the parcel is sent back.
-
-Solution:
-saathiGPT writes to the customer in English, Hinglish, Hindi or Tamil and settles on a new slot, a corrected address, online payment or a return. After the customer says "yes", it books the result exactly once: every retry reuses the same idempotency key, even when the courier's reply is lost.
-
-The language model only sees masked text and only returns labels, so rules decide what happens next. A delivery desk can follow every chat live, read its timeline and take over. The public demo uses simulated customers.`,
-    tech: ["TypeScript", "Fastify", "PostgreSQL", "React", "Sarvam AI"],
-    status: "Live",
-    github: "https://github.com/Saurabh-1785/saathiGPT",
-    demo: "https://p01--ndr-rescue--jfqhpcd2kswp.code.run/",
   },
   {
     name: "BlindFill",

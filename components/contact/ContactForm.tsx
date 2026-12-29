@@ -226,7 +226,7 @@ export default function ContactForm({ status, onStatus }: { status: ContactStatu
         </div>
       </Row>
 
-      {/* Bots fill this in; FormSubmit drops those messages. */}
+      {/* Bots fill this in; sendContactMessage drops those messages. */}
       <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
       <div className="cf-row pl-12 md:pl-16">

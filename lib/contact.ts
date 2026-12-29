@@ -1,17 +1,26 @@
 import { SITE } from "./site";
 
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${SITE.email}`;
+const FORM_ENDPOINT = "https://api.web3forms.com/submit";
 const FORM_TIMEOUT_MS = 25_000;
 
-type FormSubmitResponse = { success?: string | boolean; message?: string };
+// Web3Forms puts `message` at the top level or inside `body`, depending on the answer.
+type Web3FormsResponse = { success?: boolean; message?: string; body?: { message?: string } };
 
 export type SendResult = { ok: true } | { ok: false; error: string };
 
-/** Posts `fields` to FormSubmit, which forwards them to SITE.email. */
+/** Posts `fields` to Web3Forms, which emails them to the address that owns SITE.web3formsKey. */
 export async function sendContactMessage(
-  fields: Record<string, string> & { email: string },
+  { _honey, ...fields }: Record<string, string> & { email: string },
   subject: string
 ): Promise<SendResult> {
+  // Only bots fill in the hidden field: drop the message without telling them.
+  if (_honey) return { ok: true };
+
+  if (!SITE.web3formsKey) {
+    console.error("SITE.web3formsKey is empty, so the contact form can't send.");
+    return { ok: false, error: "The contact form isn't available right now." };
+  }
+
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), FORM_TIMEOUT_MS);
 
@@ -19,19 +28,18 @@ export async function sendContactMessage(
     const response = await fetch(FORM_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ ...fields, _replyto: fields.email, _subject: subject, _template: "table" }),
+      body: JSON.stringify({ ...fields, access_key: SITE.web3formsKey, subject, replyto: fields.email }),
       signal: controller.signal,
     });
 
-    // FormSubmit answers HTTP 200 even when it did NOT deliver (e.g. the form
-    // still needs activation), so trust its `success` flag, not just the status.
-    const data = (await response.json().catch(() => null)) as FormSubmitResponse | null;
-    if (response.ok && data !== null && String(data.success) === "true") return { ok: true };
+    const data = (await response.json().catch(() => null)) as Web3FormsResponse | null;
+    if (response.ok && data?.success === true) return { ok: true };
 
-    console.error("FormSubmit rejected the submission", response.status, data);
+    console.error("Web3Forms rejected the submission", response.status, data);
     return {
       ok: false,
       error:
+        data?.body?.message ||
         data?.message ||
         `The mail service is unavailable right now (error ${response.status}). Please try again in a minute.`,
     };
