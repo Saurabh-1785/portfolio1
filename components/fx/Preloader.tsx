@@ -1,12 +1,20 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { gsap, EASE_IN_OUT, EASE_OUT, markIntroDone } from "@/lib/fx";
+import { gsap, EASE_OUT, markIntroDone } from "@/lib/fx";
+
+/** Seconds; must match the .pl-bar animation in globals.css. */
+const ENTRANCE_DELAY = 0.15;
+const ENTRANCE_END = 1.65;
 
 /**
  * First-visit intro. Rendered on the server so it covers the page before
  * hydration; an inline head script adds `intro-skip` to <html> for repeat
  * visits in the same session and for reduced-motion users.
+ *
+ * The entrance (text and bar) is CSS, so it moves from first paint instead of
+ * sitting still until React is ready. The timeline below adds the counter and
+ * the exit, and joins in at the point the CSS has already reached.
  */
 export default function Preloader() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -24,48 +32,67 @@ export default function Preloader() {
     }
 
     const html = document.documentElement;
+    // Keep the scrollbar's space while scrolling is locked, so the page doesn't
+    // jump sideways and lay out again when the scrollbar returns.
+    html.style.scrollbarGutter = "stable";
     html.style.overflow = "hidden";
+
+    // Browser-run animations: the page's entrance starts while the curtain is
+    // still moving, and its work must not make the curtain stutter.
+    const lifts: Animation[] = [];
+    const lift = (selector: string) => {
+      const animation = root.querySelector(selector)?.animate(
+        { transform: ["translateY(0)", "translateY(-100%)"] },
+        { duration: 900, easing: "cubic-bezier(0.86, 0, 0.07, 1)", fill: "forwards" }
+      );
+      if (animation) lifts.push(animation);
+      return animation;
+    };
+    const finish = () => {
+      try {
+        sessionStorage.setItem("intro-seen", "1");
+      } catch {}
+      html.style.overflow = "";
+      html.style.scrollbarGutter = "";
+      setDone(true);
+    };
 
     const ctx = gsap.context(() => {
       const count = { v: 0 };
       const tl = gsap.timeline({
         defaults: { ease: EASE_OUT },
-        onComplete: () => {
-          try {
-            sessionStorage.setItem("intro-seen", "1");
-          } catch {}
-          html.style.overflow = "";
-          setDone(true);
-        },
       });
 
-      tl.from(".pl-line > span", { yPercent: 110, duration: 1, stagger: 0.08 }, 0.1)
-        .from(".pl-meta", { opacity: 0, y: 8, duration: 0.6, stagger: 0.05 }, 0.2)
-        .to(
-          count,
-          {
-            v: 100,
-            duration: 1.5,
-            ease: "power2.inOut",
-            onUpdate: () => {
-              if (counterRef.current) {
-                counterRef.current.textContent = String(Math.round(count.v)).padStart(3, "0");
-              }
-            },
+      tl.to(
+        count,
+        {
+          v: 100,
+          duration: 1.5,
+          ease: "power2.inOut",
+          onUpdate: () => {
+            if (counterRef.current) {
+              counterRef.current.textContent = String(Math.round(count.v)).padStart(3, "0");
+            }
           },
-          0.15
-        )
-        .fromTo(".pl-bar", { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: "power2.inOut" }, 0.15)
+        },
+        ENTRANCE_DELAY
+      )
         .to(".pl-line > span", { yPercent: -110, duration: 0.6, stagger: 0.04, ease: "power3.in" }, 1.75)
         .to([".pl-meta", ".pl-count", ".pl-bar-wrap"], { opacity: 0, duration: 0.3, ease: "power1.in" }, 1.8)
-        .to(".pl-main", { yPercent: -100, duration: 0.9, ease: EASE_IN_OUT }, 2.05)
-        .to(".pl-teal", { yPercent: -100, duration: 0.9, ease: EASE_IN_OUT }, 2.17)
+        .add(() => void lift(".pl-main"), 2.05)
+        .add(() => void lift(".pl-teal")?.finished.then(finish, () => {}), 2.17)
         .add(() => markIntroDone(), 2.45);
+
+      const bar = root.querySelector(".pl-bar")?.getAnimations?.()[0];
+      const elapsed = Number(bar?.currentTime ?? 0) / 1000;
+      tl.time(Math.min(elapsed, ENTRANCE_END));
     }, root);
 
     return () => {
       ctx.revert();
+      lifts.forEach((animation) => animation.cancel());
       html.style.overflow = "";
+      html.style.scrollbarGutter = "";
     };
   }, []);
 

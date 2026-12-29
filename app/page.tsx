@@ -55,7 +55,8 @@ export default function HomePage() {
   const [open, setOpen] = useState<Project | null>(null);
   const bentoRef = useRef<HTMLDivElement>(null);
 
-  // Bento entrance: cards rise out of a blur in sequence, then the details.
+  // Bento entrance: cards rise in sequence, then the details. Only opacity and
+  // position move: blurring or scaling cards this big repaints them every frame.
   useIntroTimeline(bentoRef, (tl, el) => {
     const grid = el.querySelector(".grid");
     const cards = grid
@@ -64,21 +65,18 @@ export default function HomePage() {
     tl.from(cards, {
       opacity: 0,
       y: 70,
-      scale: 0.97,
-      filter: "blur(12px)",
       duration: 1.3,
       stagger: 0.09,
-      clearProps: "transform,filter,opacity",
+      clearProps: "transform,opacity",
     }, 0)
       .from(".hero-chip", { opacity: 0, x: -16, duration: 0.9 }, 0.55)
       .from(".hero-badge", { scale: 0, rotate: -140, duration: 1.3, ease: "back.out(1.5)" }, 0.6)
       .from(".about-copy .split-w", {
         opacity: 0.06,
         y: 8,
-        filter: "blur(4px)",
         duration: 0.9,
         stagger: 0.01,
-        clearProps: "filter",
+        clearProps: "transform,opacity",
       }, 0.35)
       .from(".about-cta", { opacity: 0, y: 16, duration: 0.9 }, 0.9)
       .from(".social-icon", { opacity: 0, y: 18, duration: 0.8, stagger: 0.07 }, 0.55)

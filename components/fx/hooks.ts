@@ -38,7 +38,7 @@ export function useIntroTimeline(
 }
 
 /**
- * Staggered "rise from perspective + blur" reveal for every `selector`
+ * Staggered "rise from perspective" reveal for every `selector`
  * match inside `scope` as it scrolls into view.
  */
 export function useScrollReveal(
@@ -59,7 +59,6 @@ export function useScrollReveal(
         rotateX: -10,
         transformPerspective: 1200,
         transformOrigin: "50% 0%",
-        filter: "blur(6px)",
       });
       off = onIntroDone(() => {
         ScrollTrigger.batch(items, {
@@ -70,11 +69,10 @@ export function useScrollReveal(
               autoAlpha: 1,
               y: 0,
               rotateX: 0,
-              filter: "blur(0px)",
               duration: 1.1,
               ease: EASE_OUT,
               stagger: 0.09,
-              clearProps: "transform,filter",
+              clearProps: "transform",
             }),
         });
       });

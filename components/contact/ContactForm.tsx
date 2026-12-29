@@ -106,7 +106,7 @@ export default function ContactForm({ status, onStatus }: { status: ContactStatu
   const [sendError, setSendError] = useState("");
 
   useIntroTimeline(formRef, (tl) => {
-    tl.from(".cf-row", { opacity: 0, y: 44, filter: "blur(6px)", duration: 1.1, stagger: 0.1, clearProps: "transform,filter,opacity" }, 0.5);
+    tl.from(".cf-row", { opacity: 0, y: 44, duration: 1.1, stagger: 0.1, clearProps: "transform,opacity" }, 0.5);
   });
 
   // Grow the message box with its text.
